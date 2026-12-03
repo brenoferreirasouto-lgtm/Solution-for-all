@@ -45,6 +45,13 @@ class UsuarioManager(BaseUserManager):
         usuario.save(using=self._db)
         return usuario
 
+    def get_by_natural_key(self, email):
+        """
+        Login sem diferenciar maiúsculas: "Maria@Escola.com" acha "maria@escola.com".
+        Os e-mails são guardados em minúsculas e não se repetem (veja MembroForm).
+        """
+        return self.get(email__iexact=(email or "").strip())
+
     def create_user(self, email, password=None, **campos):
         campos.setdefault("is_staff", False)
         campos.setdefault("is_superuser", False)
