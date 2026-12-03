@@ -98,7 +98,9 @@ class AdaptarForm(forms.Form):
         if origem == self.ARQUIVO:
             arquivo = dados.get("arquivo")
             if not arquivo:
-                self.add_error("arquivo", "Escolha o arquivo do material.")
+                # Arquivo vazio já tem o aviso do próprio campo; não repete.
+                if "arquivo" not in self.errors:
+                    self.add_error("arquivo", "Escolha o arquivo do material.")
             else:
                 try:
                     dados["texto_final"] = extrair_texto(arquivo)

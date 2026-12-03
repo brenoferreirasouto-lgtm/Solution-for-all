@@ -41,6 +41,37 @@ class EntrarTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertFalse(resposta.wsgi_request.user.is_authenticated)
 
+    def test_entra_com_maiusculas_e_espacos_no_email(self):
+        for email in ("Prof@escola.com", "PROF@ESCOLA.COM", "  prof@Escola.com "):
+            with self.subTest(email=email):
+                self.client.logout()
+                resposta = self.client.post(reverse("contas:entrar"), {"username": email, "password": "senha-teste-1"})
+                self.assertRedirects(resposta, reverse("painel:painel"))
+
+    def test_pessoa_cadastrada_com_maiusculas_entra_como_digitou(self):
+        Usuario.objects.create_user("Maria.Silva@Escola.com", "senha-teste-1", nome="Maria")
+        resposta = self.client.post(
+            reverse("contas:entrar"), {"username": "Maria.Silva@Escola.com", "password": "senha-teste-1"}
+        )
+        self.assertRedirects(resposta, reverse("painel:painel"))
+
+    def test_desativado_ve_o_aviso_so_com_a_senha_certa(self):
+        self.usuario.is_active = False
+        self.usuario.save()
+        resposta = self.client.post(reverse("contas:entrar"), {"username": "Prof@escola.com", "password": "senha-teste-1"})
+        self.assertContains(resposta, "Este acesso foi desativado pela coordenação.")
+        self.assertFalse(resposta.wsgi_request.user.is_authenticated)
+        resposta = self.client.post(reverse("contas:entrar"), {"username": "prof@escola.com", "password": "errada"})
+        self.assertContains(resposta, "E-mail ou senha incorretos.")
+        self.assertNotContains(resposta, "desativado")
+
+    def test_admin_tambem_aceita_maiusculas(self):
+        Usuario.objects.create_superuser("coord@escola.com", "senha-teste-1", nome="Coord")
+        resposta = self.client.post(
+            reverse("admin:login"), {"username": "Coord@Escola.com", "password": "senha-teste-1", "next": "/admin/"}
+        )
+        self.assertRedirects(resposta, "/admin/")
+
     def test_sair_so_por_post(self):
         self.client.force_login(self.usuario)
         self.assertEqual(self.client.get(reverse("contas:sair")).status_code, 405)

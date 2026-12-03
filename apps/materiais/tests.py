@@ -259,6 +259,10 @@ class AdaptarEnvioTests(MateriaisBase):
                 self.assertIn(campo, resposta.context["form"].errors)
         self.assertFalse(Adaptacao.objects.exists())
 
+    def test_arquivo_vazio_mostra_um_aviso_so(self):
+        resposta = self.enviar(origem="arquivo", arquivo=SimpleUploadedFile("vazio.txt", b""))
+        self.assertEqual(resposta.context["form"].errors["arquivo"], ["O arquivo enviado está vazio."])
+
     def test_reaproveita_o_material_e_conta_a_versao(self):
         material, primeira = self.material_com_adaptacao()
         self.enviar(origem="material", material=material.pk)
