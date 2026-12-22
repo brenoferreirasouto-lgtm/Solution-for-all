@@ -34,6 +34,14 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
+# Demonstração pública (link aberto, só com dados fictícios). Com DEMO=True as telas
+# avisam que é uma demonstração, a tela de entrar mostra o login de teste e os
+# arquivos enviados não ficam guardados. O cookie de login só viaja por HTTPS.
+DEMO = _env_bool("DEMO")
+if DEMO:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
 
 # Apps --------------------------------------------------------------------
 
@@ -76,6 +84,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.menu",
+                "apps.core.context_processors.demonstracao",
             ],
         },
     },

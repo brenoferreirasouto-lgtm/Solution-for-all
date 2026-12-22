@@ -1,9 +1,13 @@
 """Itens do menu (☰ no celular, barra lateral no desktop) conforme o papel."""
 
+from django.conf import settings
 from django.urls import reverse
 
 from apps.alunos.models import Aluno
 from apps.contas.models import Papel
+
+# Único login divulgado na demonstração pública (veja popular_demo --publica).
+LOGIN_DE_TESTE = {"email": "francisco@escola.com", "senha": "solution123"}
 
 # (rótulo, rota, prefixos de rota que deixam o item marcado como atual)
 INICIO = ("Início", "painel:painel", ("painel:",))
@@ -60,3 +64,8 @@ def menu(request):
         "menu_alunos_tem_mais": tem_mais,
         "menu_alunos_titulo": "Meus alunos" if usuario.papel == Papel.PROFESSOR else "Alunos",
     }
+
+
+def demonstracao(request):
+    """Aviso e login de teste da demonstração pública (DEMO=True no .env)."""
+    return {"demo": settings.DEMO, "demo_login": LOGIN_DE_TESTE} if settings.DEMO else {}

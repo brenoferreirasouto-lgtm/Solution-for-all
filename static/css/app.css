@@ -228,6 +228,14 @@ main:focus {
   border-color: #f3dcae;
 }
 
+.aviso--demo {
+  background: var(--cor-aviso-fundo);
+  border-color: var(--cor-aviso-borda-clara);
+  color: var(--cor-aviso);
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+
 .aviso--erro {
   background: var(--cor-erro-fundo);
   border-color: #f4c7c3;
