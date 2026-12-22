@@ -12,6 +12,7 @@ adaptação revisa e refaz.
 
 import io
 
+from django.conf import settings
 from django.contrib import messages
 from django.db.models import Count
 from django.http import HttpResponse
@@ -155,11 +156,13 @@ class AdaptarView(PapelRequeridoMixin, FormView):
         if dados["origem"] == AdaptarForm.MATERIAL:
             material = dados["material"]
         else:
+            # Na demonstração pública fica só o texto lido, nunca o arquivo do visitante.
+            guardar_arquivo = dados["origem"] == AdaptarForm.ARQUIVO and not settings.DEMO
             material = criar_material(
                 professor=usuario,
                 titulo=dados["titulo_final"],
                 texto=dados["texto_final"],
-                arquivo=dados.get("arquivo") if dados["origem"] == AdaptarForm.ARQUIVO else None,
+                arquivo=dados.get("arquivo") if guardar_arquivo else None,
                 turma=aluno.turma,
             )
         adaptacao = adaptar(material, aluno, dados["tipo"], usuario)

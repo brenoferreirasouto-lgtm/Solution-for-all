@@ -6,6 +6,14 @@
 <h1 class="acesso__titulo">Bem-vindo de volta</h1>
 <p class="acesso__subtitulo">Acesse sua área de aprendizagem.</p>
 
+{% if demo %}
+<div class="aviso aviso--demo">
+  <strong>Demonstração com dados fictícios.</strong> Entre com o login de teste:<br>
+  E-mail: <strong>{{ demo_login.email }}</strong><br>
+  Senha: <strong>{{ demo_login.senha }}</strong>
+</div>
+{% endif %}
+
 <form method="post" class="formulario" novalidate>
   {% csrf_token %}
   {% if form.non_field_errors %}

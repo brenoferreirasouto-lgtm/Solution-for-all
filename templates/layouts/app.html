@@ -9,6 +9,7 @@
   <div class="app__principal">
     {% include "partials/_topbar.html" %}
     <main id="conteudo" class="conteudo" tabindex="-1">
+      {% if demo %}<p class="aviso aviso--demo">Demonstração com dados fictícios. Não use nomes nem dados de alunos reais.</p>{% endif %}
       {% include "partials/_mensagens.html" %}
       {% block conteudo %}{% endblock %}
     </main>

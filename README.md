@@ -4,13 +4,13 @@ App web para professores adaptarem materiais didáticos com IA para estudantes n
 
 Projeto da cadeira **Projetos 1** (Sistemas de Informação, CESAR School), Grupo 7: Francisco Costa, Matheus Nader, Breno Souto, José Victor e Victor Poggi.
 
-> **Status: entregas 1 a 10 e 12 prontas** (faltam a #11 LGPD, a #13 recuperar senha e a #14 testes gerais e ensaio). O projeto roda, o banco e o login funcionam. A coordenação cadastra a equipe (tela **Equipe**) e a grade de **Horários**; coordenação e núcleo cadastram **Alunos** com perfil cognitivo, sugestões da IA e a lista de quem precisa de atenção. O professor **adapta materiais** (PDF, Word ou texto colado), revisa o texto, ouve, refaz e exporta em PDF ou Word. O menu ☰ (barra lateral no desktop) lista os alunos de quem está logado, com uma lupa que filtra enquanto se digita e uma busca completa em **Alunos** (nome ou turma, e necessidade). A IA é de verdade (Groq) quando há uma chave no `.env`; sem chave, o app usa a IA simulada. As telas de recuperar senha e o painel do núcleo ainda mostram "Em construção" e dizem qual entrega vai construí-las. Hoje são **195 testes automáticos**.
+> **Status: entregas 1 a 10 e 12 prontas** (faltam a #11 LGPD, a #13 recuperar senha e a #14 testes gerais e ensaio). O projeto roda, o banco e o login funcionam. A coordenação cadastra a equipe (tela **Equipe**) e a grade de **Horários**; coordenação e núcleo cadastram **Alunos** com perfil cognitivo, sugestões da IA e a lista de quem precisa de atenção. O professor **adapta materiais** (PDF, Word ou texto colado), revisa o texto, ouve, refaz e exporta em PDF ou Word. O menu ☰ (barra lateral no desktop) lista os alunos de quem está logado, com uma lupa que filtra enquanto se digita e uma busca completa em **Alunos** (nome ou turma, e necessidade). A IA é de verdade (Groq) quando há uma chave no `.env`; sem chave, o app usa a IA simulada. As telas de recuperar senha e o painel do núcleo ainda mostram "Em construção" e dizem qual entrega vai construí-las. Hoje são **199 testes automáticos**.
 
 ---
 
 ## Como rodar pela primeira vez
 
-Você precisa de **Python 3.10 a 3.14** (recomendado 3.12) e **Git**. Não há link público ainda: o app roda no seu computador.
+Você precisa de **Python 3.10 a 3.14** (recomendado 3.12) e **Git**. O app roda no seu computador; para publicar uma demonstração na internet, veja [Publicar a demonstração](#publicar-a-demonstração-pythonanywhere).
 
 ```bash
 # 1. Baixar o projeto
@@ -97,6 +97,28 @@ Os testes também rodam sozinhos no GitHub (aba **Actions**, arquivo `.github/wo
 
 ---
 
+## Publicar a demonstração (PythonAnywhere)
+
+Serve só para mostrar o app, com dados fictícios. Nunca coloque dados de alunos reais.
+
+1. Crie uma conta gratuita em <https://www.pythonanywhere.com>. O nome de usuário vira o endereço do site.
+2. Em **Web**, clique em **Add a new web app > Manual configuration > Python 3.13**.
+3. Em **Consoles**, abra um **Bash** e rode:
+
+   ```bash
+   git clone https://github.com/brenoferreirasouto-lgtm/Solution-for-all.git
+   bash Solution-for-all/scripts/pythonanywhere.sh
+   ```
+
+4. Volte em **Web** e preencha os valores que o script mostrar: **Virtualenv**, **Static files** e **Force HTTPS**. Depois clique em **Reload**.
+
+O script cria o `.env` com `DEBUG=False`, `DEMO=True` e a IA simulada. A tela de entrar mostra o login de teste (professor). As contas da coordenação, do núcleo e da outra professora ficam sem senha; para usar uma delas, rode no console, dentro da pasta do projeto: `~/.virtualenvs/solution/bin/python manage.py changepassword coordenacao@escola.com`. Escolha uma senha forte e não divulgue.
+
+- **Atualizar o site:** rode o script de novo e clique em **Reload**.
+- **Apagar o que os visitantes criaram:** rode `bash Solution-for-all/scripts/pythonanywhere.sh --zerar` e clique em **Reload** (as senhas criadas à mão também são apagadas).
+
+---
+
 ## Estrutura
 
 ```
@@ -116,6 +138,7 @@ Solution-for-all/
 │   ├── partials/        # _topbar, _menu, _marca, _campo, _campo_marcar, _mensagens
 │   └── core/ contas/ escola/ alunos/ materiais/ painel/   # páginas
 ├── static/              # css/app.css (cores e espaços), js/ (menu, confirmar, adaptar, ouvir, imprimir), img/
+├── scripts/             # pythonanywhere.sh: publica a demonstração
 ├── Documents/           # rascunhos em PDF da Política de Privacidade e dos Termos de Uso
 └── .github/workflows/   # testes automáticos (GitHub Actions)
 ```
@@ -169,7 +192,7 @@ Cada view declara os papéis aceitos (`papeis = COORDENACAO`, `PROFESSOR`, `TODO
 | `/adaptacoes/<id>/refazer/` (POST) | Gerar nova versão (a anterior fica no histórico) | Professor que criou | #8 (pronta) |
 | `/adaptacoes/<id>/exportar/` | Página para imprimir ou salvar em PDF (sem o nome do aluno) | Todos | #8 (pronta) |
 | `/adaptacoes/<id>/exportar/word/` | Baixar em Word (.docx) | Todos | #8 (pronta) |
-| `/privacidade/` | Política de Privacidade (versão 1.2) | Visitante | pronta |
+| `/privacidade/` | Política de Privacidade (versão 1.3) | Visitante | pronta |
 | `/termos/` | Termos de Uso (versão 1.1) | Visitante | pronta |
 | `/admin/` | Catálogos: turmas, disciplinas, necessidades, formatos | Coordenador | pronta |
 

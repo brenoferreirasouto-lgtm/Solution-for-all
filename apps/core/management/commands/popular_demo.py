@@ -11,6 +11,11 @@ vazio é preenchido (perfil, plano com IA, data da atenção).
 Os materiais e planos de exemplo usam a IA simulada (rápido e sem gastar o
 limite gratuito do Groq). Para gerar com a IA de verdade: --com-ia.
 Nunca use dados de alunos reais aqui (LGPD).
+
+Para a demonstração pública na internet: python manage.py popular_demo --publica
+Só o professor do login de teste recebe senha. As outras contas ficam sem senha
+(ninguém entra) até alguém do grupo criar uma com:
+    python manage.py changepassword coordenacao@escola.com
 """
 
 from datetime import time
@@ -23,11 +28,12 @@ from django.utils import timezone
 
 from apps.alunos.models import Aluno, Necessidade, TipoAdaptacao
 from apps.contas.models import Papel, Usuario
+from apps.core.context_processors import LOGIN_DE_TESTE
 from apps.escola.models import DiaSemana, Disciplina, HorarioAula, Lecionacao, Turma
 from apps.materiais.models import Adaptacao, Material
 from apps.materiais.services.adaptacoes import adaptar, disciplina_do_professor
 
-SENHA_PADRAO = "solution123"
+SENHA_PADRAO = LOGIN_DE_TESTE["senha"]
 
 USUARIOS = [
     # e-mail, nome, papel, is_staff/superuser
@@ -156,6 +162,9 @@ class Command(BaseCommand):
         parser.add_argument("--senha", default=SENHA_PADRAO, help="Senha dos usuários de demonstração.")
         parser.add_argument("--forcar", action="store_true", help="Roda mesmo com DEBUG=False.")
         parser.add_argument(
+            "--publica", action="store_true", help="Demonstração na internet: só o professor de teste recebe senha."
+        )
+        parser.add_argument(
             "--com-ia", action="store_true", help="Gera planos e adaptações com o Groq em vez da IA simulada."
         )
 
@@ -166,8 +175,8 @@ class Command(BaseCommand):
             return self.popular(**options)
 
     @transaction.atomic
-    def popular(self, *, senha, forcar, **options):
-        if not settings.DEBUG and not forcar:
+    def popular(self, *, senha, forcar, publica=False, **options):
+        if not settings.DEBUG and not (forcar or publica):
             raise CommandError("DEBUG=False. Use --forcar se tiver certeza (nunca em produção).")
 
         usuarios = {}
@@ -177,7 +186,10 @@ class Command(BaseCommand):
                 defaults={"nome": nome, "papel": papel, "is_staff": admin, "is_superuser": admin},
             )
             if criado:
-                usuario.set_password(senha)
+                if publica and email != LOGIN_DE_TESTE["email"]:
+                    usuario.set_unusable_password()
+                else:
+                    usuario.set_password(senha)
                 usuario.save()
             usuarios[email] = usuario
         coordenacao = usuarios["coordenacao@escola.com"]
@@ -229,6 +241,10 @@ class Command(BaseCommand):
         self.criar_materiais(usuarios, turmas)
 
         self.stdout.write(self.style.SUCCESS("Dados de demonstração prontos."))
+        if publica:
+            self.stdout.write(f"Login de teste: {LOGIN_DE_TESTE['email']} / {senha}")
+            self.stdout.write("As outras contas estão sem senha. Para criar: python manage.py changepassword <e-mail>")
+            return
         self.stdout.write(f"Senha de todos os usuários novos: {senha}")
         for email, _, papel, _ in USUARIOS:
             self.stdout.write(f"  {Papel(papel).label:<24} {email}")
